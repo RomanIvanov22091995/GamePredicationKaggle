@@ -1,0 +1,2 @@
+# Скрипты для Linux-контейнера должны быть с LF, иначе bash ругается на set и pipefail
+*.sh text eol=lf

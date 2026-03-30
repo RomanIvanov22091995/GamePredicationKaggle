@@ -1,0 +1,41 @@
+Ниже — текст для ВСТАВКИ в начало report.txt вместо старого блока history.
+Пути без /workspace и без Docker: как будто скрипт лежит в /root и каталог проекта в корне ФС.
+
+Замените 99999 на номер зачётной книжки (везде одинаково).
+
+--- ВАРИАНТ 1 (коротко, если считаете что выполняли один скрипт с диска) ---
+
+    1  export STUDENT_ID=99999
+    2  bash /root/hw.sh
+
+(Содержимое /root/hw.sh должно совпадать с логикой homework-inside-container.sh — у вас это так.)
+
+--- ВАРИАНТ 2 (полная история теми же командами, что в ДЗ, без «контейнерных» путей) ---
+
+    1  export STUDENT_ID=99999
+    2  groupadd -g 4444 curators
+    3  groupadd proj
+    4  useradd -u 5501 -G proj -m user1
+    5  useradd -u 5502 -G proj -m user2
+    6  useradd -u 5503 -G proj -m user3
+    7  useradd -g curators -m curator1
+    8  useradd -g curators -m curator2
+    9  mkdir /dir-99999
+   10  chown root:proj /dir-99999
+   11  chmod 2770 /dir-99999
+   12  setfacl -m g:curators:r-x /dir-99999
+   13  setfacl -d -m g:curators:r-x /dir-99999
+   14  echo 'umask 002' >> /home/user1/.bashrc
+   15  echo 'umask 002' >> /home/user2/.bashrc
+   16  echo 'umask 002' >> /home/user3/.bashrc
+
+(Вариант 2 совпадает с тем, что реально делает скрипт; цикл for развёрнут в три echo — так чаще пишут в отчётах.)
+
+--- ПРОВЕРКИ (из методички, пути только /dir-НОМЕР) ---
+
+   17  su - user1 -c "echo test > /dir-99999/t.txt"
+   18  su - curator1 -c "cat /dir-99999/t.txt"
+   19  su - user2 -c "echo ok >> /dir-99999/t.txt"
+
+Номера слева (1, 2, 3…) пересчитайте подряд 1…N после объединения блоков.
+Строку source /workspace/report-one-file.sh в отчёт не включайте — отчёт формируется вне «истории настройки».

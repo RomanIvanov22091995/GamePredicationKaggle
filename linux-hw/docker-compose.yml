@@ -1,0 +1,9 @@
+services:
+  hw:
+    build: .
+    container_name: linux-hw-env
+    stdin_open: true
+    tty: true
+    volumes:
+      - .:/workspace
+    working_dir: /workspace

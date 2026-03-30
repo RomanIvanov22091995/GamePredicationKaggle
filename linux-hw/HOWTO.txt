@@ -1,0 +1,61 @@
+Структура
+---------
+linux-hw/
+  Dockerfile
+  docker-compose.yml
+  work/                     — отчёты и артефакты с контейнера (report.txt)
+  run-all.cmd               — Windows: автоматически build + verify-e2e (рекомендуется)
+  run-shell.cmd             — Windows: только bash в контейнере
+  RUN-WINDOWS.txt           — как запускать через cmd, без PowerShell
+  run-docker.ps1            — Windows PowerShell (если работает)
+  run-docker.sh             — Git Bash / WSL / Linux
+  homework-inside-container.sh — все команды ДЗ (нужен STUDENT_ID)
+  report-one-file.sh        — history + passwd + group в work/report.txt
+  sequential-commands.txt   — краткая шпаргалка команд
+
+В контейнере каталог linux-hw смонтирован в /workspace.
+
+Запуск на хосте
+---------------
+Самый простой способ (Docker Desktop запущен): дважды щёлкнуть run-all.cmd
+
+Или cmd.exe:
+
+  cd /d "путь\к\linux-hw"
+  run-all.cmd
+
+PowerShell (если у вас не глючит):
+
+  cd linux-hw
+  .\run-docker.ps1
+
+Внутри контейнера по порядку
+-----------------------------
+1) Номер зачётной книжки и настройка:
+
+     export STUDENT_ID=ВАШ_НОМЕР
+     bash /workspace/homework-inside-container.sh
+
+2) Проверки (su, создание файлов в /dir-НОМЕР, куратор только читает и т.д.).
+
+3) Перед отчётом оставьте в history только строки по ДЗ (при необходимости отредактируйте).
+
+     source /workspace/report-one-file.sh
+
+   (history попадает в отчёт только из текущей сессии; не запускайте report через «bash файл.sh».)
+
+   Альтернатива одной строкой:
+     { history; cat /etc/passwd; cat /etc/group; } > /workspace/work/report.txt
+
+Готовый файл: linux-hw/work/report.txt — загрузите в облако.
+
+Если номер зачётки позже: mv /dir-СТАРЫЙ /dir-НОВЫЙ и снова проверить права при необходимости.
+
+Повторный запуск скрипта настройки в том же контейнере упадёт (groupadd: group exists) —
+для чистого прогона поднимите новый контейнер: docker compose run --rm hw bash
+
+Автопроверка требований (внутри контейнера, номер по умолчанию 99999):
+
+  bash /workspace/verify-e2e.sh
+
+Пишет linux-hw/work/report.txt (первая часть — заглушка под history; для зачёта подставьте настоящий history).
